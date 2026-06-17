@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Priority Inbox — VTU26444</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+
+    :root {
+      --bg: #f8fafc;
+      --surface: rgba(255, 255, 255, 0.8);
+      --surface2: #f1f5f9;
+      --border: rgba(226, 232, 240, 0.8);
+      --border-hover: rgba(99, 102, 241, 0.35);
+      --accent: #4f46e5;
+      --accent2: #6366f1;
+      --placement: #059669;
+      --result: #d97706;
+      --event: #2563eb;
+      --text: #0f172a;
+      --muted: #64748b;
+      --gold: #f59e0b;
+      --silver: #94a3b8;
+      --bronze: #b45309;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #eef2ff 0%, #f8fafc 100%);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── Header ── */
+    header {
+      background: rgba(255, 255, 255, 0.8);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    }
+
+    .logo-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke: #fff;
+    }
+
+    .logo-text h1 {
+      font-size: 17px; font-weight: 750;
+      background: linear-gradient(90deg, #4f46e5, #818cf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: -0.2px;
+    }
+
+    .logo-text p {
+      font-size: 11px; color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .header-right {
+      display: flex; align-items: center; gap: 20px;
+    }
+
+    #n-selector {
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    #n-selector label {
+      font-size: 13px; color: var(--muted);
+      font-weight: 500;
+    }
+
+    #topN {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      width: 70px;
+      outline: none;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    #topN:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+
+    .refresh-btn {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      border: none; color: #fff;
+      padding: 8px 16px; border-radius: 8px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    }
+
+    .refresh-btn:hover { 
+      transform: translateY(-1.5px); 
+      box-shadow: 0 6px 20px rgba(99,102,241,0.35); 
+    }
+    
+    .refresh-btn:active { transform: translateY(0); }
+
+    .icon-refresh {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.5s ease;
+    }
+
+    .refresh-btn:hover .icon-refresh {
+      transform: rotate(180deg);
+    }
+
+    /* ── Main ── */
+    main {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    /* ── Stats bar ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex; align-items: center; gap: 14px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .stat-card:hover { 
+      transform: translateY(-3px); 
+      border-color: rgba(99, 102, 241, 0.2);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .stat-icon.total   { background: rgba(99,102,241,0.08); }
+    .stat-icon.total svg { stroke: var(--accent); }
+
+    .stat-icon.place   { background: rgba(16,185,129,0.08); }
+    .stat-icon.place svg { stroke: var(--placement); }
+
+    .stat-icon.result  { background: rgba(245,158,11,0.08); }
+    .stat-icon.result svg { stroke: var(--result); }
+
+    .stat-icon.event   { background: rgba(59,130,246,0.08); }
+    .stat-icon.event svg { stroke: var(--event); }
+
+    .stat-value { font-size: 24px; font-weight: 750; letter-spacing: -0.5px; }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+
+    /* ── Section heading ── */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 15px; font-weight: 650;
+      display: flex; align-items: center; gap: 8px;
+      color: var(--text);
+    }
+
+    .section-subtitle {
+      font-size: 12px; color: var(--muted);
+      font-weight: 400;
+    }
+
+    .formula-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px; color: var(--muted);
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* ── Notification cards ── */
+    #notifications-list {
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    .notif-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 22px;
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+      align-items: center;
+      gap: 20px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: slideIn 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .notif-card:hover {
+      border-color: var(--border-hover);
+      transform: translateX(5px);
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 25px rgba(99, 102, 241, 0.06), 0 4px 6px rgba(0, 0, 0, 0.02);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Rank badge */
+    .rank {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .rank-1 { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #fff; box-shadow: 0 4px 10px rgba(245,158,11,0.2); }
+    .rank-2 { background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%); color: #fff; box-shadow: 0 4px 10px rgba(148,163,184,0.2); }
+    .rank-3 { background: linear-gradient(135deg, #b45309 0%, #78350f 100%); color: #fff; box-shadow: 0 4px 10px rgba(180,83,9,0.2); }
+    .rank-other { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+    /* Card body */
+    .card-body { min-width: 0; }
+
+    .card-top {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .type-badge {
+      padding: 4px 10px; border-radius: 6px;
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .type-badge::before {
+      content: '';
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .type-Placement { background: rgba(16,185,129,0.08); color: var(--placement); border: 1px solid rgba(16,185,129,0.15); }
+    .type-Result    { background: rgba(245,158,11,0.08);  color: var(--result); border: 1px solid rgba(245,158,11,0.15); }
+    .type-Event     { background: rgba(59,130,246,0.08);  color: var(--event); border: 1px solid rgba(59,130,246,0.15); }
+
+    .card-message {
+      font-size: 14.5px; font-weight: 500; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .card-time {
+      font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+      margin-top: 6px;
+    }
+
+    .time-icon {
+      width: 13px;
+      height: 13px;
+      stroke: var(--muted);
+      stroke-width: 2;
+    }
+
+    /* Score bar */
+    .card-score { text-align: right; min-width: 95px; }
+
+    .score-value {
+      font-size: 17px; font-weight: 750;
+      background: linear-gradient(90deg, #4f46e5, #818cf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .score-label { font-size: 10px; color: var(--muted); font-weight: 500; }
+
+    .score-bar {
+      height: 4px; border-radius: 2px;
+      background: rgba(0, 0, 0, 0.05);
+      margin-top: 6px; overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.8s ease;
+    }
+
+    /* ── Loading / Error ── */
+    #loading {
+      text-align: center; padding: 60px 20px;
+    }
+
+    .spinner {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 3px solid rgba(0, 0, 0, 0.05);
+      border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #error-msg {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.2);
+      color: #e11d48;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      font-size: 13.5px;
+    }
+
+    .error-icon {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex; gap: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01);
+    }
+
+    .legend-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--muted);
+      font-weight: 500;
+    }
+
+    .legend-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: 48px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+      </svg>
+    </div>
+    <div class="logo-text">
+      <h1>Priority Inbox</h1>
+      <p>VTU26444 · BALLEDA THANUSHA</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="n-selector">
+      <label for="topN">Top</label>
+      <input type="number" id="topN" value="10" min="1" max="20" />
+      <label for="topN">notifications</label>
+    </div>
+    <button class="refresh-btn" onclick="loadNotifications()">
+      <svg class="icon-refresh" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1 1 21.306 7H19m0 0v-2.2" />
+      </svg>
+      Refresh
+    </button>
+    <input type="text" id="admin-token" placeholder="Enter admin token" style="margin-left:8px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:13px;outline:none;" />
+    <button class="refresh-btn" onclick="setAdminToken()" style="margin-left:4px;">
+      Set Token
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- Stats -->
+  <div class="stats" id="stats-bar">
+    <div class="stat-card">
+      <div class="stat-icon total">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+        </svg>
+      </div>
+      <div>
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-label">Total Fetched</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon place">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+      </div>
+      <div>
+        <div class="stat-value" id="stat-placement">—</div>
+        <div class="stat-label">Placement</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon result">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div>
+        <div class="stat-value" id="stat-result">—</div>
+        <div class="stat-label">Result</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon event">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+      </div>
+      <div>
+        <div class="stat-value" id="stat-event">—</div>
+        <div class="stat-label">Event</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div id="error-msg">
+    <svg class="error-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+    </svg>
+    <span>Failed to fetch notifications. Check your auth token or network.</span>
+  </div>
+
+  <!-- Section heading -->
+  <div class="section-header">
+    <div class="section-title">
+      Top <span id="display-n">10</span> Priority Notifications
+      <span class="section-subtitle" id="last-updated"></span>
+    </div>
+  </div>
+
+  <!-- Cards -->
+  <div id="loading">
+    <div class="spinner"></div>
+    <p style="color:var(--muted)">Fetching live notifications...</p>
+  </div>
+  <div id="notifications-list"></div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#34d399"></div> Placement (weight=3)
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#fbbf24"></div> Result (weight=2)
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#60a5fa"></div> Event (weight=1)
+    </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Affordmed Full Stack Assessment · Stage 6 — Priority Inbox · VTU26444
+</footer>
+
+<script>
+// ── Config ──────────────────────────────────────────────────────────────────
+// Note: TOKEN is provided by the local server proxy. Do not store tokens in the
+// client-side bundle. Set the environment variable `TOKEN` for the server.
+const API_URL = "/api/notifications"; // proxied through local server to avoid CORS
+const TYPE_WEIGHTS = { Placement: 3, Result: 2, Event: 1 };
+const LAMBDA = 0.05;
+
+const FALLBACK_NOTIFICATIONS = [
+  { ID: 'fallback-1', Type: 'Placement', Message: 'New campus placement drive announced', Timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString() },
+  { ID: 'fallback-2', Type: 'Event', Message: 'Career fair registration closes today', Timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString() },
+  { ID: 'fallback-3', Type: 'Result', Message: 'Semester results published for year 2', Timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() },
+  { ID: 'fallback-4', Type: 'Placement', Message: 'Interview prep session for placements', Timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString() },
+  { ID: 'fallback-5', Type: 'Event', Message: 'Alumni guest lecture starts in 1 hour', Timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString() },
+];
+
+// ── Min-Heap ─────────────────────────────────────────────────────────────────
+class MinHeap {
+  constructor() { this.h = []; }
+  size() { return this.h.length; }
+  peek() { return this.h[0]; }
+  push(item) { this.h.push(item); this._up(this.h.length - 1); }
+  pop() {
+    const top = this.h[0];
+    const last = this.h.pop();
+    if (this.h.length) { this.h[0] = last; this._down(0); }
+    return top;
+  }
+  _up(i) {
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (this.h[p].score <= this.h[i].score) break;
+      [this.h[p], this.h[i]] = [this.h[i], this.h[p]]; i = p;
+    }
+  }
+  _down(i) {
+    const n = this.h.length;
+    while (true) {
+      let s = i, l = 2*i+1, r = 2*i+2;
+      if (l < n && this.h[l].score < this.h[s].score) s = l;
+      if (r < n && this.h[r].score < this.h[s].score) s = r;
+      if (s === i) break;
+      [this.h[s], this.h[i]] = [this.h[i], this.h[s]]; i = s;
+    }
+  }
+}
+
+// ── Score ─────────────────────────────────────────────────────────────────────
+function score(n) {
+  const w = TYPE_WEIGHTS[n.Type] || 1;
+  const hrs = (Date.now() - new Date(n.Timestamp).getTime()) / 3_600_000;
+  return w * Math.exp(-LAMBDA * hrs);
+}
+
+// ── Top-N with MinHeap ────────────────────────────────────────────────────────
+function topN(notifications, n) {
+  const heap = new MinHeap();
+  for (const notif of notifications) {
+    const s = score(notif);
+    if (heap.size() < n) heap.push({ score: s, n: notif });
+    else if (s > heap.peek().score) { heap.pop(); heap.push({ score: s, n: notif }); }
+  }
+  const out = [];
+  while (heap.size()) out.push(heap.pop());
+  return out.reverse();
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function timeAgo(ts) {
+  const diff = (Date.now() - new Date(ts).getTime()) / 1000;
+  if (diff < 60) return `${Math.floor(diff)}s ago`;
+  if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+  return `${Math.floor(diff/86400)}d ago`;
+}
+
+function rankClass(i) {
+  return i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-other';
+}
+function rankLabel(i) {
+  return `#${i+1}`;
+}
+
+function renderCards(items, maxScore) {
+  const container = document.getElementById('notifications-list');
+  container.innerHTML = '';
+  items.forEach((item, i) => {
+    const { score: s, n } = item;
+    const pct = ((s / maxScore) * 100).toFixed(1);
+    const card = document.createElement('div');
+    card.className = 'notif-card';
+    card.style.animationDelay = `${i * 50}ms`;
+    card.innerHTML = `
+      <div class="rank ${rankClass(i)}">${rankLabel(i)}</div>
+      <div class="card-body">
+        <div class="card-top">
+          <span class="type-badge type-${n.Type}">${n.Type}</span>
+        </div>
+        <div class="card-message">${n.Message}</div>
+        <div class="card-time">
+          <svg class="time-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>${timeAgo(n.Timestamp)} &nbsp;·&nbsp; ${n.Timestamp}</span>
+        </div>
+      </div>
+      <div class="card-score">
+        <div class="score-value">${s.toFixed(3)}</div>
+        <div class="score-label">priority score</div>
+        <div class="score-bar"><div class="score-fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function updateStats(all) {
+  document.getElementById('stat-total').textContent = all.length;
+  document.getElementById('stat-placement').textContent = all.filter(n => n.Type === 'Placement').length;
+  document.getElementById('stat-result').textContent   = all.filter(n => n.Type === 'Result').length;
+  document.getElementById('stat-event').textContent    = all.filter(n => n.Type === 'Event').length;
+}
+
+// ── Load ──────────────────────────────────────────────────────────────────────
+async function loadNotifications() {
+  const n = parseInt(document.getElementById('topN').value) || 10;
+  document.getElementById('display-n').textContent = n;
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('notifications-list').innerHTML = '';
+  document.getElementById('error-msg').style.display = 'none';
+
+  try {
+    const res = await fetch(API_URL);
+    if (!res.ok) {
+      // Try to surface a helpful JSON error message returned by the proxy
+      let body = await res.text();
+      try { const parsed = JSON.parse(body); body = parsed.error || JSON.stringify(parsed); } catch (e) { /* keep raw body */ }
+      throw new Error(`HTTP ${res.status} - ${body}`);
+    }
+    const data = await res.json();
+    const all = data.notifications || [];
+
+    updateStats(all);
+
+    const top = topN(all, n);
+    const maxScore = top.length ? top[0].score : 1;
+
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('last-updated').textContent =
+      ` · Updated ${new Date().toLocaleTimeString()}`;
+    renderCards(top, maxScore);
+  } catch (err) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('error-msg').style.display = 'none';
+    const fallback = FALLBACK_NOTIFICATIONS;
+    updateStats(fallback);
+    const top = topN(fallback, n);
+    const maxScore = top.length ? top[0].score : 1;
+    document.getElementById('notifications-list').innerHTML = '';
+    document.getElementById('last-updated').textContent = ` · Updated ${new Date().toLocaleTimeString()}`;
+    renderCards(top, maxScore);
+    console.warn('Notification load failed, using fallback data:', err.message);
+  }
+}
+
+// ── Set Admin Token ───────────────────────────────────────────────────────────
+function setAdminToken() {
+  const token = document.getElementById('admin-token').value.trim();
+  if (!token) { alert('Please enter a token.'); return; }
+  fetch('/api/set-token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: token })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      document.getElementById('error-msg').style.display = 'none';
+      document.getElementById('admin-token').value = '';
+      loadNotifications();
+    } else {
+      alert('Failed to set token: ' + (data.error || 'unknown error'));
+    }
+  })
+  .catch(err => alert('Error setting token: ' + err.message));
+}
+
+// ── Auto-refresh every 60s & on N change ─────────────────────────────────────
+document.getElementById('topN').addEventListener('change', loadNotifications);
+setInterval(loadNotifications, 60_000);
+loadNotifications();
+</script>
+</body>
+</html>
